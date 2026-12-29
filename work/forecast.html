@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A forecast that admits what it doesn't know | Jessica Ayivi</title>
+<meta name="description" content="Ten forecasting models tested on 96,478 real orders, turned into a revenue plan with clear triggers.">
+<meta property="og:title" content="A forecast that admits what it doesn't know | Jessica Ayivi">
+<meta property="og:description" content="Ten forecasting models tested on 96,478 real orders, turned into a revenue plan with clear triggers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312302a'/%3E%3Cpath d='M5 23 13 16l6 3 8-11' fill='none' stroke='%23ff8a6b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="me" href="../index.html">Jessica Ayivi</a>
+<nav aria-label="Main"><a href="../index.html#work">Work</a><a href="../index.html#experience">Experience</a><a href="../assets/Jessica_Ayivi_CV.pdf">CV</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<div class="case-head"><div class="wrap"><h1>A forecast that admits what it doesn't know</h1><p>I tested ten models on real marketplace data. The simplest one won, and the plan says when to stop trusting it.</p>
+<dl class="facts"><div><dt>Where</dt><dd>Own project</dd></div><div><dt>Tools</dt><dd>Python, statsforecast, Prophet, Streamlit</dd></div><div><dt>Demo data</dt><dd>Real, public (Olist)</dd></div></dl></div></div>
+<div class="wrap lift"><div class="demo" data-demo="forecast"></div><noscript><p>The demo needs JavaScript. The full story is below.</p></noscript></div>
+<article class="wrap story">
+<div><h2>The problem</h2><div><p>What revenue should a marketplace plan for the next half-year, and where should it push for growth? The data covers 96,478 delivered orders in Brazil, from January 2017 to August 2018.</p></div></div>
+<div><h2>Why it matters</h2><div><p>A plan sets budgets, stock and targets. After a year of fast growth it is tempting to extend the line. Here that would have been wrong: the trend models overshot by 16% to 23% in testing.</p></div></div>
+<div><h2>What I did</h2><div><p>The whole path: cleaning the data, splitting growth by driver, testing the models, building the scenarios, writing the decision memo and publishing an app anyone can use.</p></div></div>
+<div><h2>How it works</h2><div><ul><li>Revenue is split into customers, orders per customer and order value, by market.</li><li>Ten models are tested from four past starting points, never seeing the future.</li><li>Three scenarios use growth rates measured in the data, not guesses.</li></ul></div></div>
+<div><h2>What came out</h2><div><p>Plan on R$ 5.50M, with a downside of R$ 5.20M and an upside of R$ 5.77M. Put extra effort into winning customers in São Paulo first: it is 41% of revenue and the only market with strong recent customer growth.</p></div></div>
+<div><h2>Key decisions</h2><div><ul><li>Choose the model on accuracy across all markets, not only on the total.</li><li>Keep Black Friday as a visible switch, because it rests on a single November.</li><li>Set customer numbers that trigger a new plan, in both directions.</li></ul></div></div>
+<div><h2>Trade-offs</h2><div><p>A flat forecast looks less impressive than a clever one, and it cannot see a turning point coming. I chose it because it was wrong less often, and added scenarios to cover what it misses.</p></div></div>
+<div><h2>What I learned</h2><div><p>I replayed the method as if it were June 2018. It would have picked a richer model that landed 22% too high for July and August. I kept that result in the write-up, because a plan is only useful if people know how it can fail.</p><p><a href="https://revenue-scenario-planner-jessica-ayivi.streamlit.app/">Open the planning app</a>, <a href="https://github.com/jessicaayivi/revenue-forecast-scenario-planner/blob/main/docs/decision_memo.md">read the decision memo</a> or <a href="https://github.com/jessicaayivi/revenue-forecast-scenario-planner">see the code</a>.</p><p class="soft">Data: Olist Brazilian E-Commerce Public Dataset, CC BY-NC-SA 4.0. Not affiliated with any employer.</p></div></div>
+</article>
+<div class="wrap next"><a href="../index.html#work">All work</a><a href="credit.html">Next: Lending more, without lending blindly</a></div>
+</main>
+<footer id="contact"><div class="wrap">
+<h2>Have a process that is slow, or a decision that is stuck?</h2>
+<p style="margin-top:1rem">I'm happy to talk it through, in French or English.</p>
+<div class="actions"><a class="btn main" href="https://www.linkedin.com/in/jessicaayivi">Message me on LinkedIn</a><a class="btn" href="mailto:jessicaayivi1@gmail.com">Send an email</a><a class="btn" href="https://github.com/jessicaayivi">See the code on GitHub</a></div>
+<p class="fine">Work done for employers is described in general terms. Their demos use made-up numbers. This site has no cookies and no tracking.</p>
+</div></footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/demos.js"></script>
+</body>
+</html>
