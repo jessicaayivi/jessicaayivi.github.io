@@ -51,7 +51,7 @@
       const top = parts.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
       const moved = Math.abs(top[1]) > 1e-6;
       $(el, ".say").innerHTML = `The year closes at <b class="num">€${fmt(total, 1)}M</b>, <span class="${gap >= 0 ? "up" : "down"}">${fmt(Math.abs(gap), 1)}% ${gap >= 0 ? "above" : "below"} plan</span>. ` +
-        (moved ? `${top[0]} is moving it most.` : "Nothing has changed yet, so the gap stays open.");
+        (moved ? `The biggest driver is the change in ${top[0].toLowerCase()}.` : "Nothing has changed yet, so the gap stays open.");
       const W = wide(560), H = full ? 250 : 210, L = 44, B = 24, lo = .5, max = 2.8;
       const X = i => L + i * (W - L - 8) / 11, Y = v => H - B - (v - lo) / (max - lo) * (H - B - 10);
       const p = [.5, 1, 1.5, 2, 2.5].map(v => line(L, Y(v), W, Y(v), "line") + `<text x="0" y="${Y(v) + 4}">€${fmt(v, 1)}M</text>`).join("");

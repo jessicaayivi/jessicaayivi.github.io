@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Copilot tests</title><pre id="o">Running…</pre>
+<script src="../assets/copilot-engine.js"></script>
+<script type="module">
+// Runs the service in the browser with a simulated AI and a simulated store. Costs nothing.
+import worker from "./dist.js";
+const out = [], t = (name, ok, info = "") => out.push(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + JSON.stringify(info)}`);
+const E = ENGINE, near = (a, b) => Math.abs(a - b) < 1e-6;
+let sums = true, back = true, self = true;
+E.MARKETS.forEach(k => E.MONTHS.forEach((_, m) => {
+  const r = E.analyse(k, m);
+  sums &&= near(r.effects.reduce((s, e) => s + e.value, 0), r.gap);
+  back &&= near(E.whatIf(k, m, E.DRIVERS.map(d => d[0])), r.budget) && near(E.whatIf(k, m, []), r.actual);
+  const f = E.facts(k, m); self &&= !E.check(f, f).unknown.length && !/NaN|undefined/.test(f);
+}));
+t("driver effects add up to the gap, all 30 cases", sums); t("all drivers on budget gives the budget, all 30 cases", back); t("facts pass their own check, all 30 cases", self);
+const F = E.facts("Germany", 5), g = E.analyse("Germany", 5);
+t("invented % is caught", E.check("Sales fell 47.3%.", F).unknown.length === 1);
+t("invented € is caught", E.check("It cost €999k.", F).unknown.length === 1);
+t("right number with wrong unit is caught", E.check(`€${E.pct(g.pct).replace("%", "k")}`, F).unknown.length === 1);
+t("real figures pass", !E.check(`${E.pct(g.pct)} below budget, ${E.eur(g.gap)}, 3.4 days.`, F).unknown.length, E.check(`${E.pct(g.pct)}, ${E.eur(g.gap)}, 3.4 days.`, F));
+
+const good = { in_scope: true, headline: `Germany closed ${E.pct(g.pct)} below budget.`, explanation: "Conversion fell.", causes: [{ cause: "Stock", evidence: "86% in stock.", confidence: "medium" }], actions: [{ action: "Restock", reason: "Best-sellers first." }], check_first: "Stock by product." };
+const bad = { ...good, headline: "Sales fell 77.7%." };
+let calls = [], queue = []; const realFetch = window.fetch;
+window.fetch = async (u, o) => { calls.push({ u, o, body: JSON.parse(o.body) }); const q = queue.shift() ?? good; if (q instanceof Error) throw q; if (q.status) return new Response("{}", { status: q.status });
+  return new Response(JSON.stringify({ stop_reason: q.stop || "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: q.raw ?? JSON.stringify(q) }] })); };
+const kv = () => { const m = new Map(); return { m, get: async k => m.get(k) ?? null, put: async (k, v) => void m.set(k, v) }; };
+const env = o => ({ ANTHROPIC_API_KEY: "test-key", LIMITS: kv(), ...o });
+// Browsers drop the origin header from hand-made requests, so a small stand-in is used
+const req = (body, o = {}) => ({ method: o.method || "POST", headers: { get: h => ({ origin: o.origin === undefined ? "https://jessicaayivi.github.io" : o.origin, "cf-connecting-ip": o.ip || "192.0.2.1" })[h] ?? null }, text: async () => typeof body === "string" ? body : JSON.stringify(body) });
+const own = { market: "Germany", month: 5, question: "Is stock the problem?" };
+const run = async (b, e, o, q = []) => { calls = []; queue = q; const r = await worker.fetch(req(b, o), e); const s = await r.text(); return { s: r.status, h: r.headers, d: s ? JSON.parse(s) : null }; };
+let r, e = env();
+r = await run(own, e); t("answers a question", r.s === 200 && r.d.answer.headline === good.headline && r.d.figures === 2, r);
+const c = calls[0]; t("request: model, version, structured output, no key in body", c.body.model === "claude-opus-5-6" && c.o.headers["anthropic-version"] === "2026-10-21" && c.body.output_config.format.type === "json_schema" && !c.o.body.includes("test-key"));
+t("key never in the reply", !JSON.stringify(r.d).includes("test-key"));
+t("visitor question and address not stored", ![...e.LIMITS.m].flat().some(x => x.includes("192.0.2.1") || x.includes("stock the problem")), [...e.LIMITS.m]);
+r = await run(own, env(), {}, [bad, good]); t("invented figure: retries, then answers", r.s === 200 && r.d.attempt === 2 && calls.length === 2, r);
+r = await run(own, env(), {}, [bad, bad]); t("invented twice: answer withheld", r.s === 422 && !r.d.answer, r);
+e = env(); const preset = { ...own, question: E.QUESTIONS[0] }; await run(preset, e); r = await run(preset, e); t("suggested question is reused without a new AI call", r.d.saved && calls.length === 0, r);
+e = env({ VISITOR_LIMIT: "2" }); await run(own, e); await run(own, e); r = await run(own, e); t("visitor limit", r.s === 429 && r.d.error === "visitor_limit" && !calls.length, r); r = await run(own, e, { ip: "192.0.2.9" }); t("another visitor still gets an answer", r.s === 200, r);
+e = env({ DAILY_LIMIT: "1" }); await run(own, e); r = await run(own, e, { ip: "192.0.2.9" }); t("daily limit", r.s === 429 && r.d.error === "daily_limit" && !calls.length, r);
+for (const [n, b, o, code] of [["other website", own, { origin: "https://evil.example" }, 403], ["no origin", own, { origin: null }, 403], ["GET", own, { method: "GET" }, 405], ["unknown market", { ...own, market: "Spain" }, {}, 400], ["month out of range", { ...own, month: 9 }, {}, 400], ["empty question", { ...own, question: " " }, {}, 400], ["very long question", { ...own, question: "x".repeat(300) }, {}, 400], ["huge body", "x".repeat(5000), {}, 400], ["broken JSON", "{", {}, 400], ["null body", "null", {}, 400]]) { r = await run(b, env(), o); t(`refused: ${n}`, r.s === code && !calls.length, r); }
+r = await run(own, env({ LIMITS: undefined })); t("no store: refuses to spend", r.s === 503 && !calls.length, r);
+r = await run(own, env(), { method: "OPTIONS" }); t("browser pre-check", r.s === 204 && r.h.get("access-control-allow-origin"), r);
+for (const [n, q] of [["AI error", { status: 529 }], ["cut short", { stop: "max_tokens", raw: "{" }], ["declined", { stop: "refusal", raw: "" }], ["schema failure", { stop: "schema_enforcement_failed", raw: "{}" }], ["broken answer", { raw: "{oops" }], ["network down", new Error("down")]]) { r = await run(own, env(), {}, [q]); t(`fails safely: ${n}`, r.s === 502 && r.d.error === "ai_unavailable", r); }
+window.fetch = realFetch;
+o.textContent = out.join("\n") + `\n\n${out.filter(x => x.startsWith("PASS")).length} of ${out.length} passed\n\n${F}`;
+</script>
